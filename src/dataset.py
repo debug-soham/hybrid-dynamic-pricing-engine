@@ -123,10 +123,15 @@ def generate_synthetic_data(num_samples=1000, random_seed=42):
     return df
 
 if __name__ == "__main__":
+    from pathlib import Path
+    root_dir = Path(__file__).resolve().parents[1]
+
     print("Generating synthetic dataset...")
     df = generate_synthetic_data(num_samples=1200)
     
     # Ensure data directory exists
-    os.makedirs("data", exist_ok=True)
-    df.to_csv("data/synthetic_listings.csv", index=False)
-    print(f"Dataset saved to data/synthetic_listings.csv. Shape: {df.shape}")
+    data_dir = os.path.join(root_dir, "data")
+    os.makedirs(data_dir, exist_ok=True)
+    output_path = os.path.join(data_dir, "synthetic_listings.csv")
+    df.to_csv(output_path, index=False)
+    print(f"Dataset saved to {output_path}. Shape: {df.shape}")

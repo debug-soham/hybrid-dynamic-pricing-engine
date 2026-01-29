@@ -1,4 +1,12 @@
 import os
+import sys
+from pathlib import Path
+
+# Add project root to sys.path to support running the script directly
+root_dir = Path(__file__).resolve().parents[1]
+if str(root_dir) not in sys.path:
+    sys.path.insert(0, str(root_dir))
+
 import joblib
 import pandas as pd
 import numpy as np
@@ -10,11 +18,11 @@ from src.preprocessing import build_pricing_pipeline
 
 def train_and_evaluate():
     # 1. Load or generate data
-    data_path = "data/synthetic_listings.csv"
+    data_path = os.path.join(root_dir, "data", "synthetic_listings.csv")
     if not os.path.exists(data_path):
         print("Dataset not found. Generating synthetic dataset...")
         df = generate_synthetic_data(num_samples=1200, random_seed=42)
-        os.makedirs("data", exist_ok=True)
+        os.makedirs(os.path.dirname(data_path), exist_ok=True)
         df.to_csv(data_path, index=False)
     else:
         print(f"Loading existing dataset from {data_path}...")
@@ -56,8 +64,9 @@ def train_and_evaluate():
     print("="*40 + "\n")
     
     # 8. Save model
-    os.makedirs("models", exist_ok=True)
-    model_path = "models/pricing_pipeline.joblib"
+    models_dir = os.path.join(root_dir, "models")
+    os.makedirs(models_dir, exist_ok=True)
+    model_path = os.path.join(models_dir, "pricing_pipeline.joblib")
     print(f"Saving serialized pipeline to {model_path}...")
     joblib.dump(pipeline, model_path)
     print("Model serialized successfully.")
